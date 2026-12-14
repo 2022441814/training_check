@@ -1,0 +1,15 @@
+meta {
+  name: Enrol
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/api/v1/trainings/{{trainingId}}/enrolment
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

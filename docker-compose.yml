@@ -1,0 +1,61 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: training-check-app
+    volumes:
+      - .:/var/www/html
+    env_file:
+      - .env
+    depends_on: []
+
+  web:
+    image: nginx:1.27-alpine
+    container_name: training-check-web
+    ports:
+      - "8000:80"
+    volumes:
+      - .:/var/www/html
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app
+
+  # Queue worker (archive captures, calendar sync). The default QUEUE_CONNECTION
+  # is "sync", so this container is only needed once you switch to a real queue.
+  worker:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: training-check-worker
+    command: sh -c "php artisan queue:work --queue=default --sleep=3 --tries=3"
+    volumes:
+      - .:/var/www/html
+    env_file:
+      - .env
+    depends_on:
+      - app
+
+  # Scheduler: runs links:archive --missing (02:30) and vault:verify (03:00).
+  scheduler:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: training-check-scheduler
+    command: sh -c "while true; do php artisan schedule:run --verbose --no-interaction; sleep 60; done"
+    volumes:
+      - .:/var/www/html
+    env_file:
+      - .env
+    depends_on:
+      - app
+
+  node:
+    image: node:20-alpine
+    container_name: training-check-node
+    working_dir: /var/www/html
+    volumes:
+      - .:/var/www/html
+    command: sh -c "npm ci && npm run dev"
+    depends_on:
+      - web

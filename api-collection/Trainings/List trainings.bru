@@ -1,0 +1,15 @@
+meta {
+  name: List trainings
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/trainings?per_page=15&status=planned
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

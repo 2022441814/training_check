@@ -1,0 +1,24 @@
+meta {
+  name: Update training
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/trainings/{{trainingId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+{
+  "title": "Manual Handling Refresher",
+  "training_date": "2026-12-01",
+  "status": "ongoing",
+  "capacity": 25
+}
+}
