@@ -2,7 +2,7 @@
 <x-app-layout>
 
     <x-slot name="header">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
 
             <div>
                 <h2 class="font-semibold text-xl text-gray-800 leading-tight">
@@ -28,15 +28,16 @@
                     </a>
                 @endif
 
+                {{-- Delete Training: Super Admin / authorized users --}}
                 @can('delete', $training)
                     <form method="POST"
                         action="{{ route('trainings.destroy', $training) }}"
-                        onsubmit="return confirm('Are you sure you want to delete this training? This action may affect its associated records.');">
+                        onsubmit="return confirm('Are you sure you want to permanently delete this training? This action may affect its associated records and cannot necessarily be undone.');">
                         @csrf
                         @method('DELETE')
 
                         <button type="submit"
-                            class="inline-flex items-center px-4 py-2 bg-red-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-red-700">
+                            class="inline-flex items-center px-4 py-2 bg-red-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2">
                             Delete Training
                         </button>
                     </form>
@@ -80,7 +81,7 @@
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6">
 
-                    <div class="flex items-start justify-between mb-6">
+                    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-6">
                         <div>
                             <h1 class="text-2xl font-bold text-gray-900">
                                 {{ $training->title }}
