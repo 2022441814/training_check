@@ -1,0 +1,15 @@
+meta {
+  name: Remove participant
+  type: http
+  seq: 8
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/trainings/{{trainingId}}/participants/{{participantId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

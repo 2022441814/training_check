@@ -1,0 +1,32 @@
+meta {
+  name: Create participant
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/participants
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+{
+  "name": "Jane Doe",
+  "email": "jane.doe@example.com",
+  "phone": "+6012-0000000",
+  "employee_id": "EMP-900",
+  "department": "Operations",
+  "position": "Analyst"
+}
+}
+
+script:post-response {
+if (res.status === 201) {
+  bru.setEnvVar("participantId", String(res.body.data.id));
+}
+}

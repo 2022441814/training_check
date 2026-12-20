@@ -1,0 +1,23 @@
+meta {
+  name: Add participant
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/v1/trainings/{{trainingId}}/participants
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+{
+  "participant_id": {{participantId}},
+  "attendance_status": "registered",
+  "certificate_status": "pending"
+}
+}
