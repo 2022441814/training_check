@@ -44,6 +44,11 @@ class LinkArchiveService
         $truncated = false;
 
         try {
+            // Google Sheets must be exported as CSV rather than fetched
+            // as a normal interactive browser page.
+            $requestUrl = $this->googleSheetsExportUrl($link->url)
+                ?? $link->url;
+
             $response = Http::withOptions([
                 'allow_redirects' => [
                     'max' => 5,
@@ -53,11 +58,11 @@ class LinkArchiveService
             ])
                 ->withHeaders([
                     'User-Agent' => $config['user_agent'],
-                    'Accept' => 'text/html,application/xhtml+xml,application/pdf,*/*;q=0.8',
+                    'Accept' => 'text/csv,text/html,application/xhtml+xml,application/pdf,*/*;q=0.8',
                 ])
                 ->timeout($config['timeout'])
                 ->connectTimeout($config['connect_timeout'])
-                ->get($link->url);
+                ->get($requestUrl);
 
             $httpStatus = $response->status();
             $finalUrl = $this->resolveFinalUrl($response, $link->url);
@@ -178,6 +183,49 @@ class LinkArchiveService
             ->where('status', 'captured')
             ->orderByDesc('version')
             ->first();
+    }
+
+    /**
+     * Convert a standard Google Sheets URL into its CSV export URL.
+     * Returns null for other URLs so their existing capture behaviour
+     * remains unchanged.
+     */
+    protected function googleSheetsExportUrl(string $url): ?string
+    {
+        $parts = parse_url($url);
+
+        if (! $parts || Str::lower($parts['host'] ?? '') !== 'docs.google.com') {
+            return null;
+        }
+
+        $path = $parts['path'] ?? '';
+
+        if (! preg_match('#^/spreadsheets/d/([a-zA-Z0-9_-]+)(?:/|$)#', $path, $matches)) {
+            return null;
+        }
+
+        parse_str($parts['query'] ?? '', $originalQuery);
+
+        $gid = (string) ($originalQuery['gid'] ?? '0');
+
+        if (! ctype_digit($gid)) {
+            $gid = '0';
+        }
+
+        $exportQuery = [
+            'format' => 'csv',
+            'gid' => $gid,
+        ];
+
+        // Retain Google's resource key when the original link has one.
+        if (! empty($originalQuery['resourcekey'])) {
+            $exportQuery['resourcekey'] = $originalQuery['resourcekey'];
+        }
+
+        return 'https://docs.google.com/spreadsheets/d/'
+            . $matches[1]
+            . '/export?'
+            . http_build_query($exportQuery);
     }
 
     protected function resolveFinalUrl($response, string $fallback): string

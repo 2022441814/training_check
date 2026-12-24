@@ -69,6 +69,25 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Gmail integration
+    |--------------------------------------------------------------------------
+    */
+
+    'gmail' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env(
+            'GMAIL_REDIRECT_URI',
+            'https://trainingcheck.online/gmail/callback'
+        ),
+        'scopes' => [
+            'https://www.googleapis.com/auth/gmail.modify',
+            'https://www.googleapis.com/auth/gmail.send',
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Audit reporting
     |--------------------------------------------------------------------------
     */

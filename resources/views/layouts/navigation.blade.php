@@ -102,6 +102,10 @@
                             Calendar Integration
                         </x-dropdown-link>
 
+                        <x-dropdown-link :href="route('gmail.settings')">
+                            Gmail Integration
+                        </x-dropdown-link>
+
                         @can('reports.view')
                             <x-dropdown-link :href="route('reports.index')">
                                 Audit Reports
@@ -206,6 +210,10 @@
 
                 <x-responsive-nav-link :href="route('calendar.settings')">
                     Calendar Integration
+                </x-responsive-nav-link>
+
+                <x-responsive-nav-link :href="route('gmail.settings')">
+                    Gmail Integration
                 </x-responsive-nav-link>
 
                 <!-- Authentication -->

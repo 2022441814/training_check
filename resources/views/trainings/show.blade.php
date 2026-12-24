@@ -39,6 +39,29 @@
                     </a>
                 @endif
 
+
+                @can('delete', $training)
+                    <form
+                        method="POST"
+                        action="{{ route('trainings.destroy', $training) }}"
+                        onsubmit="return confirm('Are you sure you want to delete this training? This action cannot be undone.');"
+                    >
+                        @csrf
+                        @method('DELETE')
+
+                        <button
+                            type="submit"
+                            class="inline-flex items-center px-4 py-2 bg-red-600
+                                   border border-transparent rounded-md font-semibold
+                                   text-xs text-white uppercase tracking-widest
+                                   hover:bg-red-700 focus:outline-none
+                                   focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+                        >
+                            Delete Training
+                        </button>
+                    </form>
+                @endcan
+
                 <a
                     href="{{ route('trainings.index') }}"
                     class="inline-flex items-center px-4 py-2 bg-gray-200 border border-transparent
@@ -103,7 +126,7 @@
 
                 <div class="p-6">
 
-                    <div class="flex items-start justify-between mb-6">
+                    <div class="flex items-center justify-between mb-6">
 
                         <div>
 
@@ -486,74 +509,92 @@
 
                     <div class="flex items-center justify-between mb-6">
 
-                        <div>
+    <div>
+        <h2 class="text-lg font-semibold text-gray-900">
+            Participants
+        </h2>
 
-                            <h2 class="text-lg font-semibold text-gray-900">
-                                Participants
-                            </h2>
+        <p class="text-sm text-gray-500">
+            Manage participants and attendance records.
+        </p>
+    </div>
 
-                            <p class="text-sm text-gray-500">
-                                Manage participants and attendance records.
-                            </p>
+    <a
+        href="{{ route('participants.create') }}"
+        class="inline-flex items-center px-4 py-2 bg-indigo-600
+               text-white rounded-md hover:bg-indigo-700
+               font-semibold text-sm"
+    >
+        + Add New Participant
+    </a>
 
-                        </div>
-
-                    </div>
+</div>
 
 
                     {{-- Add Participant --}}
 
                     @if ($availableParticipants->count() > 0)
+<form
+    method="POST"
+    action="{{ route('trainings.participants.attach', $training) }}"
+    class="mb-6"
+>
+    @csrf
 
-                        <form
-                            method="POST"
-                            action="{{ route('trainings.participants.attach', $training) }}"
-                            class="mb-6"
-                        >
+    <div class="flex flex-col md:flex-row gap-3">
 
-                            @csrf
+        {{-- Select Participant --}}
+        <select
+            name="participant_id"
+            required
+            class="border-gray-300 rounded-md shadow-sm focus:border-indigo-500
+                   focus:ring-indigo-500 flex-1"
+        >
+            <option value="">Select participant</option>
 
-                            <div class="flex flex-col md:flex-row gap-3">
+            @foreach ($availableParticipants as $participant)
+                <option value="{{ $participant->id }}">
+                    {{ $participant->name }}
+                    @if ($participant->employee_id)
+                        - {{ $participant->employee_id }}
+                    @endif
+                </option>
+            @endforeach
+        </select>
 
-                                <select
-                                    name="participant_id"
-                                    required
-                                    class="border-gray-300 rounded-md shadow-sm focus:border-indigo-500
-                                           focus:ring-indigo-500 flex-1"
-                                >
+        {{-- Attendance Status --}}
+        <select
+            name="attendance_status"
+            required
+            class="border-gray-300 rounded-md shadow-sm"
+        >
+            <option value="registered" selected>Registered</option>
+            <option value="present">Present</option>
+            <option value="absent">Absent</option>
+            <option value="late">Late</option>
+        </select>
 
-                                    <option value="">
-                                        Select participant
-                                    </option>
+        {{-- Certificate Status --}}
+        <select
+            name="certificate_status"
+            required
+            class="border-gray-300 rounded-md shadow-sm"
+        >
+            <option value="pending" selected>Pending</option>
+            <option value="issued">Issued</option>
+            <option value="not_required">Not Required</option>
+        </select>
 
-                                    @foreach ($availableParticipants as $participant)
+        <button
+            type="submit"
+            class="px-4 py-2 bg-indigo-600 text-white rounded-md
+                   hover:bg-indigo-700 font-semibold text-sm"
+        >
+            Existing Participant
+        </button>
 
-                                        <option value="{{ $participant->id }}">
-
-                                            {{ $participant->name }}
-
-                                            @if ($participant->employee_id)
-                                                - {{ $participant->employee_id }}
-                                            @endif
-
-                                        </option>
-
-                                    @endforeach
-
-                                </select>
-
-
-                                <button
-                                    type="submit"
-                                    class="px-4 py-2 bg-indigo-600 text-white rounded-md
-                                           hover:bg-indigo-700 font-semibold text-sm"
-                                >
-                                    Add Participant
-                                </button>
-
-                            </div>
-
-                        </form>
+    </div>
+</form>
 
                     @else
 
@@ -1696,6 +1737,7 @@
                                                 >
 
                                                     @csrf
+                                                    <input type="hidden" name="redirect" value="{{ route('vault.index', ['tab' => 'archives']) }}">
 
                                                     <button
                                                         type="submit"

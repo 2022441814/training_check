@@ -273,7 +273,7 @@ Route::middleware('auth')->group(function () {
     | Calendar Actions
     |--------------------------------------------------------------------------
     */
-    Route::middleware('role:super_admin,organization_admin,training_coordinator')
+    Route::middleware('role:super_admin,organization_admin,training_coordinator,user')
         ->group(function () {
 
             Route::post(
@@ -281,6 +281,10 @@ Route::middleware('auth')->group(function () {
                 [CalendarController::class, 'createEvent']
             )->name('calendar.training.event');
         });
+    Route::get(
+    '/calendar/trainings/{training}/download',
+    [\App\Http\Controllers\CalendarFeedController::class, 'download']
+)->name('calendar.training.download');
 });
 
 /*
@@ -429,6 +433,23 @@ Route::middleware('auth')->group(function () {
         Route::delete('/organizations/{organization}', [OrganizationManagementController::class, 'destroy'])
             ->name('organizations.destroy');
     });
+
+    /*
+     |--------------------------------------------------------------------------
+     | Gmail integration settings
+     |--------------------------------------------------------------------------
+     */
+    Route::get('/settings/gmail', [\App\Http\Controllers\GmailIntegrationController::class, 'index'])
+        ->name('gmail.settings');
+
+    Route::get('/integrations/gmail/redirect', [\App\Http\Controllers\GmailIntegrationController::class, 'redirect'])
+        ->name('gmail.connect');
+
+    Route::get('/gmail/callback', [\App\Http\Controllers\GmailIntegrationController::class, 'callback'])
+        ->name('gmail.callback');
+
+    Route::delete('/gmail/integration', [\App\Http\Controllers\GmailIntegrationController::class, 'disconnect'])
+        ->name('gmail.disconnect');
 
     /*
      |--------------------------------------------------------------------------

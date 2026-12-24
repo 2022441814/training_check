@@ -16,12 +16,6 @@
                     </p>
                 </div>
 
-                <a
-                    href="{{ route('trainings.create') }}"
-                    class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
-                >
-                    + Create Training
-                </a>
 
             </div>
 
@@ -83,19 +77,6 @@
 
                 </div>
 
-
-                {{-- Integration --}}
-                <div class="rounded-lg bg-white p-6 shadow">
-
-                    <p class="text-sm font-medium text-gray-500">
-                        Google / Microsoft
-                    </p>
-
-                    <p class="mt-2 text-sm font-semibold text-gray-600">
-                        Integration Ready
-                    </p>
-
-                </div>
 
             </div>
 
@@ -210,21 +191,12 @@
 
 
                                         {{-- Add To Calendar --}}
-                                        <form
-                                            method="POST"
-                                            action="{{ route('calendar.training.event', $training) }}"
-                                        >
-
-                                            @csrf
-
-                                            <button
-                                                type="submit"
-                                                class="inline-flex rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
-                                            >
-                                                Add to Calendar
-                                            </button>
-
-                                        </form>
+                                        <form method="POST" action="{{ route('calendar.training.event', $training) }}">
+    @csrf
+    <button type="submit" class="inline-flex rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">
+        Add to Calendar
+    </button>
+</form>
 
                                     </div>
 

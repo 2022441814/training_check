@@ -81,6 +81,14 @@ class User extends Authenticatable
         return $this->hasOne(Participant::class);
     }
 
+    /**
+     * Gmail account connected by this login.
+     */
+    public function gmailIntegration(): HasOne
+    {
+        return $this->hasOne(GmailIntegration::class);
+    }
+
     public function uploadedEvidence(): HasMany
     {
         return $this->hasMany(TrainingEvidence::class, 'uploaded_by');

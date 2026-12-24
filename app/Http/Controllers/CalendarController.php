@@ -72,7 +72,7 @@ class CalendarController extends Controller
 
     public function createEvent(Training $training)
     {
-        $this->authorize('update', $training);
+        $this->authorize('view', $training);
         /*
          * Prefer the user's connected calendar so the event is created
          * in Google Calendar or Outlook. Without a connection the event
